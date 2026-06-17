@@ -1,0 +1,112 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="jumbotron">
+    <div class="container">
+        <h1>Beta Testers Manager</h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>About Beta Testers</h4>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>Beta Testers</strong> are regular users granted early access to
+                        challenges before the official CTF start time, so they can test challenges
+                        and report potential issues.
+                    </p>
+                    <p>
+                        Beta testers keep normal user permissions and get <strong>no</strong> admin
+                        access. Flags they submit while testing return correct/incorrect feedback
+                        but are <strong>not</strong> recorded as solves — the scoreboard stays clean
+                        and they start the real CTF from scratch.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Add a Beta Tester</h4>
+                </div>
+                <div class="card-body">
+                    {% if candidates %}
+                    <form method="POST" action="{{ url_for('betatester.add_betatester') }}">
+                        <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+                        <div class="form-group">
+                            <label>User</label>
+                            <select class="form-control" name="user_id">
+                                {% for user in candidates %}
+                                <option value="{{ user.id }}">{{ user.name }} ({{ user.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add to Beta Testers</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No eligible users to add.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Beta Testers List</h4>
+                </div>
+                <div class="card-body">
+                    {% if betatesters %}
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in betatesters %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('betatester.remove_betatester') }}">
+                                        <input type="hidden" name="nonce" value="{{ Session.nonce }}">
+                                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No Beta Testers have been designated yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
